@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>The Kitchen Table — Weekly Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal-deep:#171513;
+    --charcoal:#211e1b;
+    --charcoal-card:#2a2622;
+    --line:#413c34;
+    --mustard:#c99a2e;
+    --mustard-soft:#e0b64f;
+    --cream:#efe6d8;
+    --grey:#8d8378;
+    --grey-dim:#5c564e;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top, #262220 0%, var(--charcoal-deep) 65%);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:560px;
+    margin:0 auto;
+    padding:48px 22px 90px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    text-align:center;
+    margin-bottom:38px;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--mustard);
+    margin-bottom:14px;
+    font-weight:600;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:40px;
+    letter-spacing:0.01em;
+    margin:0 0 8px;
+    color:var(--cream);
+  }
+  .subtitle{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:15px;
+    color:var(--grey);
+    margin:0;
+  }
+  .ornament{
+    width:64px;
+    height:1px;
+    background:var(--mustard);
+    margin:22px auto 0;
+    position:relative;
+  }
+  .ornament::before{
+    content:"◆";
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background:var(--charcoal-deep);
+    color:var(--mustard);
+    font-size:9px;
+    padding:0 8px;
+  }
+
+  /* ---------- Section ---------- */
+  .section-title{
+    font-family:'Fraunces',serif;
+    font-size:13px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--mustard-soft);
+    text-align:center;
+    margin:44px 0 22px;
+    font-weight:600;
+  }
+
+  /* ---------- Menu item ---------- */
+  .menu-item{
+    position:relative;
+    padding:18px 4px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition:opacity 0.35s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .menu-item:last-child{border-bottom:none;}
+  .menu-item:active{background:rgba(201,154,46,0.05);}
+
+  .item-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+  }
+  .item-name{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    font-weight:500;
+    color:var(--cream);
+  }
+  .item-arrow{
+    color:var(--grey-dim);
+    font-size:15px;
+    flex-shrink:0;
+    transition:transform 0.2s ease;
+  }
+  .menu-item:hover .item-arrow{
+    transform:translateX(3px);
+    color:var(--mustard);
+  }
+  .item-desc{
+    font-size:13px;
+    color:var(--grey);
+    margin-top:5px;
+    line-height:1.5;
+    padding-right:24px;
+  }
+
+  /* ---------- Cooked state ---------- */
+  .menu-item.cooked{
+    cursor:default;
+  }
+  .menu-item.cooked .item-name,
+  .menu-item.cooked .item-desc{
+    color:var(--grey-dim);
+    text-decoration:line-through;
+    text-decoration-color:var(--mustard);
+    text-decoration-thickness:1.5px;
+  }
+  .menu-item.cooked{opacity:0.55;}
+  .menu-item.cooked .item-arrow{display:none;}
+
+  .stamp{
+    position:absolute;
+    right:2px;
+    top:14px;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--mustard);
+    border:1.5px solid var(--mustard);
+    padding:3px 9px;
+    border-radius:2px;
+    transform:rotate(-8deg);
+    opacity:0;
+    animation:stampIn 0.4s ease forwards;
+    text-transform:uppercase;
+    pointer-events:none;
+  }
+  @keyframes stampIn{
+    0%{opacity:0; transform:rotate(-8deg) scale(1.6);}
+    60%{opacity:1;}
+    100%{opacity:0.9; transform:rotate(-8deg) scale(1);}
+  }
+
+  footer{
+    text-align:center;
+    margin-top:56px;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:12.5px;
+    color:var(--grey-dim);
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,9,8,0.72);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+  }
+  .overlay.open{display:flex;}
+
+  .sheet{
+    background:var(--charcoal-card);
+    width:100%;
+    max-width:560px;
+    max-height:88vh;
+    overflow-y:auto;
+    border-radius:18px 18px 0 0;
+    padding:26px 24px 30px;
+    border-top:1px solid var(--line);
+    transform:translateY(100%);
+    transition:transform 0.32s cubic-bezier(.22,.9,.32,1);
+  }
+  .overlay.open .sheet{transform:translateY(0);}
+
+  .sheet-handle{
+    width:38px;
+    height:4px;
+    background:var(--grey-dim);
+    border-radius:4px;
+    margin:0 auto 20px;
+  }
+
+  .sheet-title{
+    font-family:'Fraunces',serif;
+    font-size:26px;
+    font-weight:600;
+    color:var(--cream);
+    margin:0 0 6px;
+  }
+  .sheet-desc{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:14px;
+    color:var(--grey);
+    margin:0 0 4px;
+    line-height:1.5;
+  }
+  .sheet-serves{
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--mustard);
+    font-weight:600;
+    margin:14px 0 6px;
+  }
+  .sheet-divider{
+    height:1px;
+    background:var(--line);
+    margin:18px 0;
+  }
+  .block-label{
+    font-size:11px;
+    letter-spacing:0.24em;
+    text-transform:uppercase;
+    color:var(--mustard-soft);
+    font-weight:600;
+    margin-bottom:12px;
+  }
+  ul.ingredients{
+    list-style:none;
+    margin:0 0 4px;
+    padding:0;
+  }
+  ul.ingredients li{
+    font-size:14px;
+    color:var(--cream);
+    padding:7px 0;
+    border-bottom:1px dashed var(--line);
+    display:flex;
+    gap:8px;
+  }
+  ul.ingredients li:last-child{border-bottom:none;}
+  ul.ingredients li b{color:var(--mustard-soft); font-weight:600; min-width:76px; flex-shrink:0;}
+
+  ol.steps{
+    margin:0;
+    padding:0;
+    counter-reset:step;
+    list-style:none;
+  }
+  ol.steps li{
+    position:relative;
+    padding:0 0 16px 34px;
+    font-size:14px;
+    line-height:1.6;
+    color:var(--cream);
+    counter-increment:step;
+  }
+  ol.steps li::before{
+    content:counter(step);
+    position:absolute;
+    left:0;
+    top:0;
+    width:22px;
+    height:22px;
+    border:1px solid var(--mustard);
+    color:var(--mustard-soft);
+    border-radius:50%;
+    font-size:11px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Inter',sans-serif;
+  }
+
+  .tip{
+    margin-top:16px;
+    font-size:13px;
+    font-style:italic;
+    color:var(--grey);
+    line-height:1.5;
+  }
+  .tip b{color:var(--mustard-soft); font-style:normal;}
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:26px;
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    border-radius:10px;
+    padding:13px 16px;
+    border:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-cook{
+    flex:1;
+    background:var(--mustard);
+    color:var(--charcoal-deep);
+    transition:background 0.2s ease;
+  }
+  .btn-cook:active{background:var(--mustard-soft);}
+  .btn-cook:disabled{
+    background:var(--grey-dim);
+    color:var(--charcoal);
+    cursor:default;
+  }
+  .btn-close{
+    background:transparent;
+    color:var(--grey);
+    border:1px solid var(--line);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="weekLabel">Week Of</div>
+    <h1>The Kitchen Table</h1>
+    <p class="subtitle">— a week of home-cooked favourites —</p>
+    <div class="ornament"></div>
+  </header>
+
+  <div id="menuRoot"></div>
+
+  <footer>Made with love, on a budget</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT THIS EVERY WEEK
+   - Change "week" to whatever label you want at the top of the page.
+   - Each item needs: id (unique, no spaces), name, description, cooked
+     (true/false), and a recipe object.
+   - Set "cooked": true to have an item start greyed out and struck through.
+   - To sync between two phones: cook something on one phone, then come
+     back here and flip that item's "cooked" value to true, save the file,
+     and re-share/re-open it on the other phone.
+===================================================================== */
+const MENU = {
+  week: "Week of 6 July 2026",
+  categories: [
+    {
+      name: "Mains",
+      items: [
+        {
+          id: "sticky-chicken-rice",
+          name: "Sticky Soy Chicken, Rice or Mash",
+          description: "Chicken thighs glazed in soy, honey, garlic & lemon, served over rice or creamy mash",
+          cooked: true,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["4", "", "chicken thighs, boneless"],
+              ["3", "tbsp", "dark soy sauce"],
+              ["2", "tbsp", "honey"],
+              ["2", "", "garlic cloves, minced"],
+              ["½", "", "lemon, juiced"],
+              ["150", "g", "long grain rice"],
+              ["1", "", "chicken stock cube"],
+              ["1", "tbsp", "vegetable oil"]
+            ],
+            steps: [
+              "Mix the soy sauce, honey, garlic, and lemon juice in a bowl.",
+              "Add the chicken thighs to the marinade, coat well. Leave for at least 15 minutes if you have time.",
+              "Boil the rice with the stock cube crumbled in, according to pack instructions.",
+              "Heat the oil in a pan over medium-high heat. Add the chicken and marinade, cook until done through and the sauce has reduced to a sticky glaze, turning occasionally.",
+              "Serve the chicken over the rice, spooning extra sauce from the pan on top."
+            ],
+            tip: "For mash instead: boil peeled, chopped potatoes 15-20 minutes until soft, then mash with a splash of milk and butter."
+          }
+        },
+        {
+          id: "sticky-chicken-noodles",
+          name: "Sticky Soy Chicken Noodles",
+          description: "The same golden glaze, tossed through noodles with garden vegetables",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["4", "", "chicken thighs, boneless"],
+              ["3", "tbsp", "dark soy sauce"],
+              ["2", "tbsp", "honey"],
+              ["2", "", "garlic cloves, minced"],
+              ["½", "", "lemon, juiced"],
+              ["150", "g", "tagliatelle (used as noodles)"],
+              ["150", "g", "frozen mixed veg"],
+              ["1", "tbsp", "vegetable oil"]
+            ],
+            steps: [
+              "Mix the soy sauce, honey, garlic, and lemon juice in a bowl.",
+              "Add the chicken to the marinade, coat well. Leave for at least 15 minutes.",
+              "Boil the tagliatelle according to pack instructions until al dente. Drain and set aside.",
+              "Steam or fry the frozen veg until tender, about 5 minutes.",
+              "Heat the oil in a pan over medium-high heat. Add the chicken and marinade, cook through until the sauce reduces to a sticky glaze.",
+              "Add the cooked noodles and veg to the pan, toss everything together so the noodles soak up the sauce. Serve hot."
+            ],
+            tip: "Tagliatelle works well as a noodle substitute here — no need to buy separate noodles."
+          }
+        },
+        {
+          id: "lasagne",
+          name: "Pork & Bolognese Lasagne",
+          description: "Layers of tender pasta, slow-simmered meat sauce & a velvet white sauce, baked until golden",
+          cooked: false,
+          recipe: {
+            serves: 4,
+            ingredients: [
+              ["9", "", "lasagne sheets"],
+              ["500", "g", "lean pork mince"],
+              ["500", "g", "bolognese sauce (jar)"],
+              ["470", "g", "white lasagne sauce (jar)"],
+              ["1", "", "onion, diced"],
+              ["1", "", "garlic clove, minced"],
+              ["100", "g", "cheese, grated"],
+              ["1", "tbsp", "vegetable oil"]
+            ],
+            steps: [
+              "Preheat the oven to 190°C (170°C fan).",
+              "Heat the oil in a large pan, fry the onion and garlic until soft, about 5 minutes.",
+              "Add the mince to the pan, break it up and cook until browned all over.",
+              "Stir in the bolognese sauce, bring to a simmer, and cook for 10 minutes.",
+              "In a baking dish, layer meat sauce, then lasagne sheets, then a layer of white sauce. Repeat, finishing with white sauce on top.",
+              "Sprinkle the cheese evenly over the top.",
+              "Bake for 35-40 minutes until golden and bubbling, and the pasta is soft when tested with a knife.",
+              "Let stand for 5 minutes before serving."
+            ],
+            tip: "Serve with garlic bread or a side salad if you like. Leftovers reheat well the next day."
+          }
+        },
+        {
+          id: "tikka-masala",
+          name: "Chicken Tikka Masala",
+          description: "Chicken simmered in a rich, spiced tomato & cream sauce, served with rice",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["4", "", "chicken thighs, diced"],
+              ["500", "g", "tikka masala sauce (jar)"],
+              ["1", "", "onion, sliced"],
+              ["1", "", "garlic clove, minced"],
+              ["150", "g", "long grain rice"],
+              ["1", "tbsp", "vegetable oil"]
+            ],
+            steps: [
+              "Heat the oil in a large pan, fry the onion and garlic until softened, about 5 minutes.",
+              "Add the chicken to the pan, cook until lightly browned all over, 6-8 minutes.",
+              "Pour in the tikka masala sauce, stir well, bring to a simmer.",
+              "Simmer gently until the chicken is cooked through and the sauce has thickened slightly, stirring occasionally.",
+              "While the curry simmers, boil the rice according to pack instructions.",
+              "Serve the curry over rice."
+            ],
+            tip: "Add a handful of frozen veg or spinach if you want to bulk it out."
+          }
+        },
+        {
+          id: "cajun-chicken",
+          name: "Cajun Spiced Chicken & Rice",
+          description: "Blackened Cajun chicken with sweet caramelised onions over seasoned rice",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["4", "", "chicken thighs"],
+              ["1", "", "Cajun seasoning sachet"],
+              ["1", "", "onion, sliced"],
+              ["150", "g", "long grain rice"],
+              ["1", "", "chicken stock cube"],
+              ["1", "tbsp", "vegetable oil"]
+            ],
+            steps: [
+              "Coat the chicken all over with the Cajun seasoning.",
+              "Boil the rice with the stock cube crumbled in, according to pack instructions.",
+              "Heat the oil in a pan, fry the onion until softened and starting to caramelise, about 6 minutes.",
+              "Push the onions to the side, add the chicken to the pan. Cook through, turning occasionally, 12-15 minutes until no pink remains.",
+              "Serve the chicken and onions over the rice."
+            ],
+            tip: "Great with a side of chips or frozen veg if you fancy it."
+          }
+        },
+        {
+          id: "peri-peri-chicken",
+          name: "Peri-Peri Chicken",
+          description: "Fiery peri-peri glazed chicken with golden chips & garden vegetables",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["4", "", "chicken thighs"],
+              ["4", "tbsp", "peri-peri sauce"],
+              ["1", "tbsp", "vegetable oil"],
+              ["300", "g", "frozen chips"],
+              ["150", "g", "frozen mixed veg"]
+            ],
+            steps: [
+              "Preheat the oven to 200°C (180°C fan) for the chips.",
+              "Rub the chicken all over with the peri-peri sauce.",
+              "Put the chips in the oven according to pack instructions.",
+              "Heat the oil in a pan over medium heat. Fry the chicken for 15-18 minutes, turning occasionally, until cooked through.",
+              "Steam or boil the frozen veg for about 5 minutes until tender.",
+              "Serve the chicken with chips and veg on the side."
+            ],
+            tip: "You can also grill or oven-bake the chicken instead of frying if you prefer."
+          }
+        },
+        {
+          id: "pizza",
+          name: "Stone-Baked Pizza",
+          description: "A crisp base topped with tomato, melted cheese & your choice of toppings",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["1", "", "pizza base"],
+              ["200", "g", "tinned chopped tomatoes"],
+              ["1", "", "garlic clove, minced (or easy garlic)"],
+              ["100", "g", "cheese, grated"],
+              ["150", "g", "toppings of choice"],
+              ["1", "tbsp", "olive or vegetable oil"]
+            ],
+            steps: [
+              "Preheat the oven according to the pizza base pack instructions (usually around 220°C/200°C fan).",
+              "Mix the tomatoes with the garlic and oil to make a simple sauce.",
+              "Spread the sauce evenly over the base.",
+              "Scatter the toppings evenly, then top with the cheese.",
+              "Bake until the base is crisp and the cheese is bubbling and golden, following pack timing as a guide.",
+              "Slice and serve hot."
+            ],
+            tip: "If any pre-cooked chicken from earlier in the week is left over, it's a great pizza topping."
+          }
+        }
+      ]
+    },
+    {
+      name: "Desserts",
+      items: [
+        {
+          id: "jelly-whip",
+          name: "Nan's Jelly Whip",
+          description: "A pale pink, cloud-like jelly mousse folded with yoghurt, finished with vanilla ice cream",
+          cooked: true,
+          recipe: {
+            serves: 4,
+            ingredients: [
+              ["1", "", "strawberry jelly crystals (1 sachet)"],
+              ["150", "ml", "boiling water"],
+              ["200", "ml", "natural or vanilla yoghurt"],
+              ["4", "tbsp", "vanilla ice cream, to serve"]
+            ],
+            steps: [
+              "Empty the jelly crystals into a heatproof jug or bowl. Pour over the boiling water and stir until fully dissolved.",
+              "Leave the jelly liquid to cool until just lukewarm and starting to thicken slightly, but still pourable.",
+              "Add the yoghurt and whisk together until fully combined, smooth, and a little frothy.",
+              "Pour into bowls or glasses and chill in the fridge for a few hours until set and wobbly.",
+              "Serve with a scoop of vanilla ice cream on top."
+            ],
+            tip: "If it separates slightly while whisking, don't worry — it'll still set nicely in the fridge. Try the raspberry sachet for a different colour and flavour."
+          }
+        },
+        {
+          id: "sugar-free-jelly",
+          name: "Sugar-Free Fruit Jelly",
+          description: "Raspberry & strawberry jelly, light and delicately set",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["1", "", "sachet sugar-free jelly crystals (raspberry or strawberry)"],
+              ["500", "ml", "boiling water"],
+              ["250", "ml", "cold water"]
+            ],
+            steps: [
+              "Empty the jelly crystals into a jug. Pour over the boiling water and stir until fully dissolved.",
+              "Stir in the cold water.",
+              "Pour into bowls or glasses and chill in the fridge for a few hours until fully set."
+            ],
+            tip: "Make both flavours across the week for variety, or layer them for a two-tone jelly."
+          }
+        },
+        {
+          id: "affogato",
+          name: "Coffee Affogato",
+          description: "Vanilla ice cream drowned in hot coffee, served immediately",
+          cooked: false,
+          recipe: {
+            serves: 2,
+            ingredients: [
+              ["2", "", "sachets instant coffee (Kenco Millicano or Alcafé)"],
+              ["150", "ml", "hot water"],
+              ["4", "scoops", "vanilla ice cream"]
+            ],
+            steps: [
+              "Make up the coffee sachets with hot water as usual, slightly stronger than normal.",
+              "Place two scoops of vanilla ice cream into each serving glass or bowl.",
+              "Pour the hot coffee over the ice cream just before serving, so it starts to melt slightly.",
+              "Serve immediately."
+            ],
+            tip: null
+          }
+        }
+      ]
+    }
+  ]
+};
+/* ===================================================================== */
+
+const menuRoot = document.getElementById('menuRoot');
+const overlay = document.getElementById('overlay');
+const sheetContent = document.getElementById('sheetContent');
+document.getElementById('weekLabel').textContent = MENU.week;
+
+function findItem(id){
+  for(const cat of MENU.categories){
+    const found = cat.items.find(i => i.id === id);
+    if(found) return found;
+  }
+  return null;
+}
+
+function renderMenu(){
+  menuRoot.innerHTML = '';
+  MENU.categories.forEach(cat => {
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.textContent = cat.name;
+    menuRoot.appendChild(h);
+
+    cat.items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'menu-item' + (item.cooked ? ' cooked' : '');
+      row.dataset.id = item.id;
+      row.innerHTML = `
+        <div class="item-row">
+          <div class="item-name">${item.name}</div>
+          <div class="item-arrow">→</div>
+        </div>
+        <div class="item-desc">${item.description}</div>
+        ${item.cooked ? '<div class="stamp">Cooked</div>' : ''}
+      `;
+      row.addEventListener('click', () => openRecipe(item.id));
+      menuRoot.appendChild(row);
+    });
+  });
+}
+
+function openRecipe(id){
+  const item = findItem(id);
+  if(!item) return;
+  const r = item.recipe;
+
+  const ingredientsHtml = r.ingredients.map(([amt, unit, name]) => `
+    <li><b>${amt}${unit ? ' ' + unit : ''}</b> ${name}</li>
+  `).join('');
+
+  const stepsHtml = r.steps.map(s => `<li>${s}</li>`).join('');
+
+  sheetContent.innerHTML = `
+    <div class="sheet-title">${item.name}</div>
+    <div class="sheet-desc">${item.description}</div>
+    <div class="sheet-serves">Serves ${r.serves}</div>
+    <div class="sheet-divider"></div>
+    <div class="block-label">Ingredients</div>
+    <ul class="ingredients">${ingredientsHtml}</ul>
+    <div class="sheet-divider"></div>
+    <div class="block-label">Method</div>
+    <ol class="steps">${stepsHtml}</ol>
+    ${r.tip ? `<div class="tip"><b>Tip:</b> ${r.tip}</div>` : ''}
+    <div class="actions">
+      <button class="btn-close" id="closeBtn">Close</button>
+      <button class="btn-cook" id="cookBtn" ${item.cooked ? 'disabled' : ''}>
+        ${item.cooked ? 'Already cooked' : "I've cooked this"}
+      </button>
+    </div>
+  `;
+
+  document.getElementById('closeBtn').addEventListener('click', closeSheet);
+  document.getElementById('cookBtn').addEventListener('click', () => markCooked(id));
+
+  overlay.classList.add('open');
+}
+
+function markCooked(id){
+  const item = findItem(id);
+  if(!item) return;
+  item.cooked = true;
+  renderMenu();
+  closeSheet();
+}
+
+function closeSheet(){
+  overlay.classList.remove('open');
+}
+
+overlay.addEventListener('click', (e) => {
+  if(e.target === overlay) closeSheet();
+});
+
+renderMenu();
+</script>
+
+</body>
+</html>
